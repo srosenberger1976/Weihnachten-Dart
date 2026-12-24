@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frohe Weihnachten & Guten Rutsch - HighFlyer 1 & 2</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background: radial-gradient(circle at top, #1b3b2b 0%, #0d1612 75%, #070b09 100%);
+    color: #f4f4f4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    position: relative;
+  }
+
+  /* Lichterkette oben */
+  .lights-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 28px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    z-index: 10;
+    pointer-events: none;
+    border-top: 3px solid #222;
+  }
+  .bulb {
+    width: 14px;
+    height: 20px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    margin-top: 2px;
+    animation: blink 1.4s infinite alternate;
+  }
+  .bulb:nth-child(4n+1) { background: #ff3b3b; box-shadow: 0 0 14px #ff3b3b; animation-delay: 0s; }
+  .bulb:nth-child(4n+2) { background: #2ecc71; box-shadow: 0 0 14px #2ecc71; animation-delay: 0.35s; }
+  .bulb:nth-child(4n+3) { background: #f1c40f; box-shadow: 0 0 14px #f1c40f; animation-delay: 0.7s; }
+  .bulb:nth-child(4n+4) { background: #3498db; box-shadow: 0 0 14px #3498db; animation-delay: 1.05s; }
+
+  @keyframes blink {
+    0% { opacity: 0.35; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1.12); }
+  }
+
+  /* Schneefall & fliegende Objekte */
+  .snow-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .flake {
+    position: absolute;
+    top: -40px;
+    color: #fff;
+    opacity: 0.85;
+    animation: fall linear infinite;
+    user-select: none;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-40px) translateX(0px) rotate(0deg); }
+    50% { transform: translateY(50vh) translateX(20px) rotate(180deg); }
+    100% { transform: translateY(108vh) translateX(-15px) rotate(360deg); }
+  }
+
+  /* Feuerwerk-Canvas */
+  #fxCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 99;
+  }
+
+  /* Hauptkarte mit Einblend-Animation und Gold-Puls */
+  .card {
+    position: relative;
+    z-index: 2;
+    max-width: 740px;
+    width: 100%;
+    margin-top: 18px;
+    background: rgba(18, 26, 22, 0.93);
+    border: 3px solid #d4af37;
+    border-radius: 22px;
+    padding: 34px 24px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.8), 0 0 25px rgba(212, 175, 55, 0.3);
+    text-align: center;
+    animation: cardEntrance 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards, borderGlow 3.5s infinite alternate;
+  }
+  @keyframes cardEntrance {
+    0% { opacity: 0; transform: translateY(40px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes borderGlow {
+    0% { box-shadow: 0 15px 45px rgba(0,0,0,0.8), 0 0 15px rgba(212, 175, 55, 0.25); }
+    100% { box-shadow: 0 15px 45px rgba(0,0,0,0.8), 0 0 35px rgba(241, 196, 15, 0.65); }
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #c0392b, #e74c3c, #c0392b);
+    background-size: 200% auto;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 7px 18px;
+    border-radius: 50px;
+    margin-bottom: 14px;
+    border: 1px solid #f1c40f;
+    animation: shimmer 3s linear infinite, floatBadge 2.5s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes floatBadge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  h1 {
+    font-size: 2.15rem;
+    line-height: 1.2;
+    background: linear-gradient(90deg, #f1c40f, #fff8dc, #f39c12, #f1c40f);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 4s linear infinite;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 1.15rem;
+    color: #a3e4d7;
+    font-weight: 600;
+    margin-bottom: 22px;
+  }
+
+  /* Dartscheibe + einschlagende Dartpfeile */
+  .board-stage {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    margin: 6px auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .board-svg {
+    width: 220px;
+    height: 220px;
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.75));
+    animation: slowSpin 28s linear infinite;
+    transition: transform 0.3s ease;
+  }
+  .board-stage:hover .board-svg {
+    animation-duration: 6s;
+  }
+  .board-hit {
+    animation: boardShake 0.4s ease !important;
+  }
+  @keyframes slowSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes boardShake {
+    0% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.08) rotate(-4deg); }
+    50% { transform: scale(0.96) rotate(4deg); }
+    75% { transform: scale(1.03) rotate(-2deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  /* Fliegende Darts zur Scheibe */
+  .flying-dart {
+    position: absolute;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+  }
+  .dart-1 {
+    animation: dartFly1 3.6s infinite;
+  }
+  .dart-2 {
+    animation: dartFly2 3.6s infinite 0.5s;
+  }
+  .dart-3 {
+    animation: dartFly3 3.6s infinite 1.0s;
+  }
+  @keyframes dartFly1 {
+    0% { transform: translate(-150px, -110px) scale(1.8) rotate(35deg); opacity: 0; }
+    15% { opacity: 1; }
+    30% { transform: translate(-6px, -14px) scale(0.95) rotate(45deg); opacity: 1; }
+    75% { transform: translate(-6px, -14px) scale(0.95) rotate(45deg); opacity: 1; }
+    90% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+  @keyframes dartFly2 {
+    0% { transform: translate(150px, -100px) scale(1.8) rotate(135deg); opacity: 0; }
+    15% { opacity: 1; }
+    30% { transform: translate(10px, -10px) scale(0.95) rotate(135deg); opacity: 1; }
+    75% { transform: translate(10px, -10px) scale(0.95) rotate(135deg); opacity: 1; }
+    90% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+  @keyframes dartFly3 {
+    0% { transform: translate(0px, 150px) scale(1.8) rotate(-45deg); opacity: 0; }
+    15% { opacity: 1; }
+    30% { transform: translate(0px, 4px) scale(1) rotate(-45deg); opacity: 1; }
+    75% { transform: translate(0px, 4px) scale(1) rotate(-45deg); opacity: 1; }
+    90% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  .message-box {
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #e74c3c;
+    border-right: 4px solid #27ae60;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    text-align: left;
+    line-height: 1.6;
+    font-size: 1.05rem;
+    animation: fadeSlideUp 0.9s ease 0.2s both;
+  }
+  .message-box p { margin-bottom: 12px; }
+  .message-box p:last-child { margin-bottom: 0; }
+  .highlight {
+    color: #f1c40f;
+    font-weight: 700;
+  }
+
+  .teams-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.9s ease 0.4s both;
+  }
+  @media (max-width: 540px) {
+    .teams-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 1.7rem; }
+  }
+  .team-card {
+    background: linear-gradient(145deg, #1e2d24, #141f18);
+    border: 1px solid #3d5a47;
+    border-radius: 12px;
+    padding: 16px;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .team-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: #f1c40f;
+    box-shadow: 0 10px 25px rgba(241, 196, 15, 0.2);
+  }
+  .team-card h3 {
+    color: #2ecc71;
+    margin-bottom: 6px;
+    font-size: 1.15rem;
+  }
+  .rocket-icon {
+    display: inline-block;
+    animation: rocketWiggle 1.8s ease-in-out infinite;
+  }
+  .fire-icon {
+    display: inline-block;
+    animation: firePulse 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes rocketWiggle {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(3px, -4px) rotate(8deg); }
+  }
+  @keyframes firePulse {
+    0% { transform: scale(0.95); }
+    100% { transform: scale(1.25); }
+  }
+  .team-card p {
+    font-size: 0.92rem;
+    color: #d0d7d3;
+    line-height: 1.45;
+  }
+
+  /* Interaktive Spielzone */
+  .game-zone {
+    background: #111915;
+    border: 2px dashed #d4af37;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.9s ease 0.6s both;
+  }
+  .game-zone h2 {
+    font-size: 1.25rem;
+    color: #f1c40f;
+    margin-bottom: 8px;
+  }
+  .game-zone p {
+    font-size: 0.95rem;
+    color: #ccc;
+    margin-bottom: 14px;
+  }
+  .throw-btn {
+    background: linear-gradient(180deg, #e74c3c 0%, #c0392b 100%);
+    color: #fff;
+    border: 2px solid #f1c40f;
+    padding: 14px 30px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(231, 76, 60, 0.45);
+    animation: pulseBtn 2s infinite;
+    transition: transform 0.15s ease;
+  }
+  @keyframes pulseBtn {
+    0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+    70% { box-shadow: 0 0 0 14px rgba(231, 76, 60, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+  }
+  .throw-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+  }
+  .throw-btn:active {
+    transform: scale(0.95);
+  }
+  .score-display {
+    margin-top: 16px;
+    min-height: 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .score-pop {
+    animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.4) rotate(-6deg); }
+    70% { opacity: 1; transform: scale(1.1) rotate(2deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  .score-num {
+    font-size: 1.85rem;
+    font-weight: 900;
+    color: #2ecc71;
+    text-shadow: 0 0 12px rgba(46, 204, 113, 0.5);
+  }
+  .score-comment {
+    font-size: 0.98rem;
+    color: #f8c471;
+    margin-top: 5px;
+    font-style: italic;
+  }
+
+  /* Neujahrs-Box mit Feuerwerk-Button */
+  .new-year-box {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(192, 57, 43, 0.18));
+    border: 1px solid #d4af37;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.9s ease 0.8s both;
+  }
+  .new-year-box h2 {
+    color: #f1c40f;
+    font-size: 1.35rem;
+    margin-bottom: 10px;
+  }
+  .new-year-box p {
+    line-height: 1.55;
+    font-size: 1rem;
+    color: #f0f0f0;
+    margin-bottom: 14px;
+  }
+  .firework-btn {
+    background: linear-gradient(90deg, #f39c12, #f1c40f);
+    color: #111;
+    border: none;
+    padding: 10px 22px;
+    font-size: 0.98rem;
+    font-weight: 800;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4);
+    transition: transform 0.2s ease;
+  }
+  .firework-btn:hover {
+    transform: scale(1.06);
+  }
+
+  .signature {
+    margin-top: 10px;
+    font-size: 1.15rem;
+    color: #a3e4d7;
+    animation: fadeSlideUp 0.9s ease 1s both;
+  }
+  .signature strong {
+    color: #f1c40f;
+    font-size: 1.45rem;
+    display: block;
+    margin-top: 4px;
+    animation: swingSign 3s ease-in-out infinite;
+  }
+  @keyframes swingSign {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-2deg); }
+    75% { transform: rotate(2deg); }
+  }
+  @keyframes fadeSlideUp {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="lights-bar" id="lightsBar"></div>
+<div class="snow-container" id="snow"></div>
+<canvas id="fxCanvas"></canvas>
+
+<div class="card">
+  <div class="badge">🎯 Weihnachts- &amp; Neujahrs-Edition 🎄</div>
+  <h1>Frohe Weihnachten, ihr Pfeil-Akrobaten!</h1>
+  <div class="subtitle">Spezialgruß an die Legenden von HighFlyer 1 &amp; HighFlyer 2</div>
+
+  <div class="board-stage" onclick="launchFireworks(window.innerWidth/2, 260)" title="Klick auf die Scheibe für Feuerwerk!">
+    <div class="flying-dart dart-1">🎯</div>
+    <div class="flying-dart dart-2">🎯</div>
+    <div class="flying-dart dart-3">🎯</div>
+    <svg class="board-svg" id="dartboard" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="96" fill="#111" stroke="#d4af37" stroke-width="4"/>
+      <circle cx="100" cy="100" r="82" fill="#e74c3c"/>
+      <circle cx="100" cy="100" r="74" fill="#1a1a1a"/>
+      <circle cx="100" cy="100" r="52" fill="#27ae60"/>
+      <circle cx="100" cy="100" r="44" fill="#f5eef8"/>
+      <circle cx="100" cy="100" r="18" fill="#27ae60"/>
+      <circle cx="100" cy="100" r="8" fill="#c0392b"/>
+      <line x1="100" y1="4" x2="100" y2="196" stroke="#d4af37" stroke-width="1" opacity="0.5"/>
+      <line x1="4" y1="100" x2="196" y2="100" stroke="#d4af37" stroke-width="1" opacity="0.5"/>
+      <line x1="32" y1="32" x2="168" y2="168" stroke="#d4af37" stroke-width="1" opacity="0.5"/>
+      <line x1="168" y1="32" x2="32" y2="168" stroke="#d4af37" stroke-width="1" opacity="0.5"/>
+      <text x="100" y="16" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">20</text>
+      <text x="100" y="192" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+      <text x="12" y="104" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">11</text>
+      <text x="188" y="104" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+    </svg>
+  </div>
+
+  <div class="message-box">
+    <p>Männer, legt die Flights beiseite und macht die Glühwein-Tassen scharf! Die Feiertage stehen vor der Tür – die einzige Zeit im Jahr, in der eine <span class="highlight">„26“ auf der Scheibe</span> offiziell auf zu viel Entenbraten und Eierlikör geschoben werden darf.</p>
+    <p>Danke für ein mega Jahr am Oche, für jedes knappe Finish, jeden versemmelten Matchdart und vor allem für die genialen Abende mit euch!</p>
+  </div>
+
+  <div class="teams-grid">
+    <div class="team-card">
+      <h3><span class="rocket-icon">🚀</span> HighFlyer 1</h3>
+      <p>Immer hoch hinaus, nervenstark beim Check-out und nur selten im Bouncer-Modus. Lasst euch die Gans schmecken!</p>
+    </div>
+    <div class="team-card">
+      <h3><span class="fire-icon">🔥</span> HighFlyer 2</h3>
+      <p>Die Macht aus der zweiten Reihe – genauso treffsicher am Board wie am Tresen. Genießt die ruhigen Tage!</p>
+    </div>
+  </div>
+
+  <div class="game-zone">
+    <h2>🎅 Der Weihnachts-Check-Out-Test</h2>
+    <p>Wie gut ist dein Wurf nach 3 Glühwein und 5 Plätzchen? Klick auf den Button!</p>
+    <button class="throw-btn" onclick="throwDarts()">🎯 3 Darts werfen!</button>
+    <div class="score-display" id="scoreDisplay">
+      <div class="score-comment">Trau dich, das Board beißt nicht...</div>
+    </div>
+  </div>
+
+  <div class="new-year-box">
+    <h2>🥂 Und fürs neue Jahr: Einen verdammt guten Rutsch!</h2>
+    <p>Rutscht sauber, feucht-fröhlich und verletzungsfrei ins neue Jahr – aber passt auf, dass es nur beim Feiern rutscht und nicht die Pfeile aus der Hand ins Nachbar-Segment! Auf ein Jahr voller <span class="highlight">180er, High-Finishes und kaltem Zielwasser</span>!</p>
+    <button class="firework-btn" onclick="bigSalvo()">🎆 Silvester-Feuerwerk zünden!</button>
+  </div>
+
+  <div class="signature">
+    Haut rein &amp; Good Darts, euer
+    <strong>Rosi 🎯🍺🎄</strong>
+  </div>
+</div>
+
+<script>
+  // Lichterkette generieren
+  const lightsBar = document.getElementById("lightsBar");
+  const bulbCount = Math.floor(window.innerWidth / 34);
+  for (let i = 0; i < Math.max(12, bulbCount); i++) {
+    const b = document.createElement("div");
+    b.className = "bulb";
+    lightsBar.appendChild(b);
+  }
+
+  // Schneeflocken & Dart-Emojis
+  const snowContainer = document.getElementById("snow");
+  const symbols = ["❄", "❅", "🎯", "✨", "🍺", "🎄"];
+  for (let i = 0; i < 36; i++) {
+    const flake = document.createElement("div");
+    flake.className = "flake";
+    flake.textContent = symbols[i % symbols.length];
+    flake.style.left = Math.random() * 100 + "vw";
+    flake.style.fontSize = (13 + Math.random() * 15) + "px";
+    flake.style.animationDuration = (5 + Math.random() * 8) + "s";
+    flake.style.animationDelay = (Math.random() * 6) + "s";
+    snowContainer.appendChild(flake);
+  }
+
+  // Partikel- & Feuerwerk-Engine
+  const canvas = document.getElementById("fxCanvas");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function launchFireworks(x, y, count = 70) {
+    const colors = ["#f1c40f", "#e74c3c", "#2ecc71", "#3498db", "#ff6b81", "#ffffff"];
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.2);
+      const speed = 2 + Math.random() * 6;
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        size: 2.5 + Math.random() * 3.5,
+        gravity: 0.08
+      });
+    }
+  }
+
+  function bigSalvo() {
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => {
+        const rx = canvas.width * (0.2 + Math.random() * 0.6);
+        const ry = canvas.height * (0.15 + Math.random() * 0.45);
+        launchFireworks(rx, ry, 85);
+      }, i * 280);
+    }
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.alpha -= 0.015;
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+      } else {
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  // Begrüßungsfeuerwerk beim Öffnen
+  setTimeout(() => {
+    launchFireworks(window.innerWidth * 0.3, 180, 55);
+    launchFireworks(window.innerWidth * 0.7, 180, 55);
+  }, 600);
+
+  // Dart-Wurf-Generator
+  const outcomes = [
+    { score: "180!! ONE HUNDRED AND EIIIIGHTY!", text: "Legende! Selbst mit Weihnachtsmütze und Promille ein absoluter HighFlyer!", boom: true },
+    { score: "26 Punkte (Classic!)", text: "5, 20, 1 – der offizielle Weihnachts-Standard. Liegt eindeutig am Rotkohl.", boom: false },
+    { score: "170 – Big Fish!", text: "Triple 20, Triple 20, Bullseye! Der Weihnachtsmann verneigt sich vor dir.", boom: true },
+    { score: "3 Punkte (Triple 1)", text: "Präzision ist alles – auch wenn es das völlig falsche Segment war.", boom: false },
+    { score: "100 – TON!", text: "Stabiler Wurf! Jetzt hast du dir noch ein Kaltgetränk verdient.", boom: true },
+    { score: "Bouncer! 0 Punkte!", text: "Direkt vom Draht abgeprallt – genau wie die guten Vorsätze ab dem 2. Januar.", boom: false },
+    { score: "Doppel-1 Check!", text: "Madhouse! Zwar knapp überlebt, aber Hauptsache das Leg ist im Sack!", boom: true }
+  ];
+
+  function throwDarts() {
+    const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
+    const display = document.getElementById("scoreDisplay");
+    const board = document.getElementById("dartboard");
+
+    board.classList.remove("board-hit");
+    void board.offsetWidth;
+    board.classList.add("board-hit");
+
+    display.innerHTML = `
+      <div class="score-pop">
+        <div class="score-num">${pick.score}</div>
+        <div class="score-comment">${pick.text}</div>
+      </div>
+    `;
+
+    if (pick.boom) {
+      const rect = display.getBoundingClientRect();
+      launchFireworks(rect.left + rect.width / 2, rect.top, 80);
+    }
+  }
+</script>
+</body>
+</html>
